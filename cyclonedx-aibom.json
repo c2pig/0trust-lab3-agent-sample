@@ -1,0 +1,51 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "agent-erp-support-01",
+      "version": "1.4.2-pinned"
+    }
+  },
+  "components": [
+    {
+      "type": "machine-learning-model",
+      "name": "anthropic.claude-3-5-sonnet-20241022-v2:0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "name": "prompts/erp-support-system.yaml",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4a7d1ed414474e4033ac29ccb8653d9b4a7d1ed414474e4033ac29ccb8653d9b"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "name": "mcp-tool-schema.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7c211433f02071597741e6ff5a8ea34789abbf433f02071597741e6ff5a8ea347"
+        }
+      ]
+    }
+  ],
+  "externalReferences": [
+    {
+      "type": "attestation",
+      "url": "https://rekor.sigstore.dev/api/v1/log/entries/108e9186e8c5677a205d5cd4d7e33c5e2889236748dd959d4051cd961663beea0edc9a5cf386f046"
+    }
+  ]
+}
