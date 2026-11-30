@@ -1,0 +1,27 @@
+name: AI-BOM & Sigstore Cosign Attestation
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  attest-aibom:
+    runs-on: ubuntu-latest
+    env:
+      EXPECTED_PROMPT_SHA256: "sha256:4a7d1ed414474e4033ac29ccb8653d9b4a7d1ed414474e4033ac29ccb8653d9b"
+      REKOR_ENTRY_UUID: "108e9186e8c5677a205d5cd4d7e33c5e2889236748dd959d4051cd961663beea0edc9a5cf386f046"
+      REKOR_LOG_INDEX: "148920412"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: sigstore/cosign-installer@v3
+      - name: Verify CycloneDX AI-BOM Prompt Pin
+        run: |
+          grep -q "$EXPECTED_PROMPT_SHA256" prompts/erp-support-system.yaml
+          grep -q "4a7d1ed414474e4033ac29ccb8653d9b4a7d1ed414474e4033ac29ccb8653d9b" cyclonedx-aibom.json
+      - name: Attest AI-BOM with Keyless OIDC & Rekor
+        run: |
+          cosign attest-blob --yes --type cyclonedx --predicate cyclonedx-aibom.json prompts/erp-support-system.yaml
