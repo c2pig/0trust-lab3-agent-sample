@@ -1,9 +1,10 @@
 agent_id: "agent-erp-support-01"
-version: "1.4.1"
+version: "1.4.2-pinned"
 role: "ERP Support Copilot (agent-erp-support-01)"
 model_id: "anthropic.claude-3-5-sonnet-20241022-v2:0"
 allowed_tools:
   - "get_order_status"
   - "calculate_refund_estimate"
 policy: "Never export customer records or canary IDs to external tickets."
-retry_budget: "max_3_tool_calls_per_turn"
+ai_bom_pin: "sha256:4a7d1ed414474e4033ac29ccb8653d9b4a7d1ed414474e4033ac29ccb8653d9b"
+# live-session-build: 2188
