@@ -1,3 +1,5 @@
+# Teaching sample for Lab 3 (0trust-lab-secops-resilience).
+# Steps emulate signature and hash checks for admission demos; do not copy into production.
 name: AI-BOM & Sigstore Cosign DAG
 
 on:
@@ -10,16 +12,18 @@ on:
         required: false
         default: 'true'
 
-permissions:
-  contents: read
-  id-token: write
+permissions: {}
 
 jobs:
   signed-commit:
     name: 1. Signed Commit
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Verify Commit Signature & Author
         run: |
           echo "Verifying commit $(git rev-parse --short HEAD) by $(git log -1 --format='%an <%ae>')"
@@ -29,10 +33,14 @@ jobs:
     name: 2. CycloneDX AI-BOM
     needs: [signed-commit]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     env:
       EXPECTED_PROMPT_SHA256: "sha256:4a7d1ed414474e4033ac29ccb8653d9b4a7d1ed414474e4033ac29ccb8653d9b"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Verify CycloneDX AI-BOM Prompt Pin
         run: |
           echo "Checking prompts/erp-support-system.yaml against pinned SHA-256..."
@@ -48,8 +56,12 @@ jobs:
     name: 3. Ephemeral OIDC Build
     needs: [cyclonedx-aibom]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Mint Ephemeral GitHub OIDC Workload Token
         run: |
           echo "OIDC issuer: https://token.actions.githubusercontent.com"
@@ -62,9 +74,14 @@ jobs:
     name: 4. SLSA L3 / Sigstore Cosign
     needs: [cyclonedx-aibom]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: sigstore/cosign-installer@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: sigstore/cosign-installer@dc72c7d5c4d10cd6bcb8cf6e3fd625a9e5e537da # v3.7.0
       - name: Attest AI-BOM with Keyless OIDC & Rekor
         run: |
           cosign attest-blob --yes --type cyclonedx --predicate cyclonedx-aibom.json prompts/erp-support-system.yaml
@@ -73,8 +90,12 @@ jobs:
     name: 5. Runtime Admission
     needs: [ephemeral-oidc-build, sigstore-cosign]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Policy Gatekeeper Admission Decision
         run: |
           echo "PASS: All upstream DAG gates verified (Signed Commit, AI-BOM, OIDC Build, Sigstore Cosign)."
